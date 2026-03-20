@@ -29,9 +29,6 @@ services:
     container_name: snippetdb-frontend
     ports:
       - "8383:80"
-#    depends_on:
-#      backend:
-#        condition: service_healthy
     networks:
       - snippetdb-network
     restart: unless-stopped
