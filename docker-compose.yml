@@ -1,0 +1,45 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: snippetdb-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      # Mount SQLite database for persistence
+      - backend-data:/app/instance
+    environment:
+      - FLASK_ENV=production
+      - FLASK_APP=app.py
+    networks:
+      - snippetdb-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5000/api/snippets" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: snippetdb-frontend
+    ports:
+      - "8383:80"
+#    depends_on:
+#      backend:
+#        condition: service_healthy
+    networks:
+      - snippetdb-network
+    restart: unless-stopped
+
+networks:
+  snippetdb-network:
+    driver: bridge
+
+volumes:
+  backend-data:
+    driver: local
